@@ -1,2 +1,5 @@
 # MPOS firmware images: re-downloadable, see .claude/skills/waveshare-mpos-restore
 firmware/*.bin
+
+# Local working notes (kept out of the repo)
+waveshare_board_notes.md
