@@ -4,7 +4,7 @@ import os, sys, time
 
 EXPECTED = ["edu.ericm.sdmount", "edu.ericm.ntpsync", "edu.ericm.weather",
             "edu.ericm.pcm5102", "edu.ericm.camera_demo_1", "edu.ericm.tilt_table",
-            "edu.ericm.imu1", "edu.ericm.fibspiral"]
+            "edu.ericm.imu1", "edu.ericm.fibspiral", "edu.ericm.poweroff"]
 
 
 def check(label, fn):
@@ -56,9 +56,16 @@ def audio():
     return "default=%s outputs=%s" % (getattr(d, "name", d), names or "?")
 
 
+def poweroff():
+    from mpos import DeviceInfo
+    b = sys.modules.get("mpos.board." + DeviceInfo.get_hardware_id())
+    return "hook installed" if hasattr(b, "power_off") else "NO power_off hook (boot service not running?)"
+
+
 check("sd", sd)
 check("wifi", wifi)
 check("utc", time.gmtime)
 check("timezone", tz)
 check("weather", weather)
 check("audio", audio)
+check("poweroff", poweroff)

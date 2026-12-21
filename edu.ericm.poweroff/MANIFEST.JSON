@@ -1,0 +1,17 @@
+{
+  "name": "Power Off",
+  "publisher": "Mailman Enterprises",
+  "short_description": "Makes the power icon in the top drawer really power the board off",
+  "long_description": "Boot service for the Waveshare ESP32-S3-Touch-LCD-3.5C. Stock MPOS's power icon only puts the ESP32 into deep sleep with no wake source, leaving every AXP2101 rail (LCD, camera, codec, IMU) powered. This service installs the board power_off() hook that MPOS calls first: it flushes and unmounts the SD card, then tells the AXP2101 PMU to shut down all rails, like holding the case PWR button for 6 s. A short press of PWR turns the board back on. If the PMU doesn't shut down, MPOS falls back to its usual deep sleep. Category 'launcher' only hides it from the launcher grid; it has no activity.",
+  "fullname": "edu.ericm.poweroff",
+  "version": "1.0.1",
+  "category": "launcher",
+  "activities": [],
+  "services": [
+    {
+      "entrypoint": "poweroff.py",
+      "classname": "PowerOffBootService",
+      "intent_filters": [{"action": "boot_completed"}]
+    }
+  ]
+}

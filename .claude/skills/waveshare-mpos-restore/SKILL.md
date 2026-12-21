@@ -97,6 +97,7 @@ done
 | Time Sync | `edu.ericm.ntpsync` | hidden boot service: PCF85063 RTC plus NTP retries |
 | Weather | `edu.ericm.weather` | boot service: top-bar weather and time zone, plus a zip screen |
 | PCM5102 Audio | `edu.ericm.pcm5102` | hidden boot service: external DAC as the default output |
+| Power Off | `edu.ericm.poweroff` | hidden boot service: the drawer's power icon cuts every rail through the AXP2101 |
 | Camera Demo 1 | `edu.ericm.camera_demo_1` | app |
 | Tilt Table | `edu.ericm.tilt_table` | app |
 | Tilt Maze | `edu.ericm.imu1` | app |
