@@ -1,0 +1,16 @@
+{
+  "name": "Camera Demo 1",
+  "publisher": "Mailman Enterprises",
+  "short_description": "Live preview, stills and SD saving with the built-in camera",
+  "long_description": "For the Waveshare ESP32-S3-Touch-LCD-3.5C: opens with a live preview (Stop live / Live toggles it). Tap Capture to freeze the frame, or, when not live, to switch on the OV5640, let it settle for a few frames, keep one 240x240 frame and show it on screen. Colour (RGB565) or grayscale, plus an optional sensor test pattern (colour bars). Save to SD writes the picture to /sdcard/camera_demo_1 as a BMP. The Size menu adds JPEG stills from 640x480 up to 2560x1920 (5 MP), saved straight to the card.",
+  "fullname": "edu.ericm.camera_demo_1",
+  "version": "0.4.0",
+  "category": "tools",
+  "activities": [
+    {
+      "entrypoint": "camera_demo_1.py",
+      "classname": "CameraDemo1",
+      "intent_filters": [{"action": "main", "category": "launcher"}]
+    }
+  ]
+}

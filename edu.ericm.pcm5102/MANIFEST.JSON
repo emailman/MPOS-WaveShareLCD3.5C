@@ -1,0 +1,17 @@
+{
+  "name": "PCM5102 Audio",
+  "publisher": "Mailman Enterprises",
+  "short_description": "Registers an external PCM5102 DAC as the default audio output",
+  "long_description": "Boot service for the Waveshare ESP32-S3-Touch-LCD-3.5C: adds a PCM5102 I2S DAC (BCK = TX/GPIO 43, LRCK = GPIO 0, DIN = RX/GPIO 44, no MCLK) as an AudioManager output and makes it the default. Category 'launcher' only hides it from the launcher grid; it has no activity, so MPOS never picks it as the home screen.",
+  "fullname": "edu.ericm.pcm5102",
+  "version": "1.0.0",
+  "category": "launcher",
+  "activities": [],
+  "services": [
+    {
+      "entrypoint": "pcm5102_boot.py",
+      "classname": "PCM5102BootService",
+      "intent_filters": [{"action": "boot_completed"}]
+    }
+  ]
+}

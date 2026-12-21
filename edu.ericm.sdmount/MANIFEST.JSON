@@ -1,0 +1,23 @@
+{
+  "name": "SD Card",
+  "publisher": "Mailman Enterprises",
+  "short_description": "Mounts the TF card at /sdcard on boot",
+  "long_description": "For the Waveshare ESP32-S3-Touch-LCD-3.5C: a boot service sets up SDCardManager in 1-bit SDIO mode (CLK 11, CMD 10, D0 9) and mounts the card at /sdcard. The app shows card status and can mount or unmount it.",
+  "fullname": "edu.ericm.sdmount",
+  "version": "1.1.0",
+  "category": "tools",
+  "activities": [
+    {
+      "entrypoint": "sdmount.py",
+      "classname": "SDMountStatus",
+      "intent_filters": [{"action": "main", "category": "launcher"}]
+    }
+  ],
+  "services": [
+    {
+      "entrypoint": "sdmount.py",
+      "classname": "SDMountBootService",
+      "intent_filters": [{"action": "boot_completed"}]
+    }
+  ]
+}

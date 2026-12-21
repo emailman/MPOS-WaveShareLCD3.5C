@@ -1,0 +1,17 @@
+{
+  "name": "Time Sync",
+  "publisher": "Mailman Enterprises",
+  "short_description": "Sets the clock from the RTC chip at boot and keeps it synced with NTP",
+  "long_description": "Boot service for the Waveshare ESP32-S3-Touch-LCD-3.5C. At boot it loads the time from the battery-backed PCF85063 RTC (I2C 0x51). Once Wi-Fi is up it syncs from pool.ntp.org with retries (stock MPOS tries once with a 1 s timeout, which times out on this board), writes the result back to the PCF85063, and re-syncs every 6 hours. Category 'launcher' only hides it from the launcher grid; it has no activity.",
+  "fullname": "edu.ericm.ntpsync",
+  "version": "1.0.0",
+  "category": "launcher",
+  "activities": [],
+  "services": [
+    {
+      "entrypoint": "ntpsync.py",
+      "classname": "NTPSyncBootService",
+      "intent_filters": [{"action": "boot_completed"}]
+    }
+  ]
+}
