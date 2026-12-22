@@ -7,6 +7,9 @@
 #     so they can't be changed from outside. Instead the original label (text
 #     ending in "°C") is hidden and our own label is put in the same place.
 #     MPOS keeps updating the hidden one, which is harmless.
+#   - The same way, replaces MPOS's 24-hour clock with a 12-hour one
+#     ("1:34:56" in fixed-width digit cells, plus AM/PM in its own field), then the
+#     time zone (in the bell's place) and the weather.
 #   - Starts a background thread that, once Wi-Fi is up, looks up the zip code's
 #     location (api.zippopotam.us, cached) and the current temperature
 #     (api.open-meteo.com, no API key), every REFRESH_S seconds, retrying with
@@ -274,24 +277,126 @@ def tz_abbrev():
     return (dst if isdst and dst else std) or "UTC"
 
 
-def _replace_bell(bar, style_from):
-    """Make the notification bell invisible and show the time zone there.
+def _copy_style(lab, style_from):
+    try:
+        lab.set_style_text_font(style_from.get_style_text_font(lv.PART.MAIN), 0)
+        lab.set_style_text_color(style_from.get_style_text_color(lv.PART.MAIN), 0)
+    except Exception:
+        pass
+
+
+def _is_clock_text(s):
+    return len(s) == 8 and s[2] == ":" and s[5] == ":"
+
+
+# Gaps in the top bar, in pixels: time -> AM/PM -> time zone -> weather.
+GAP_AMPM = 4
+GAP_TZ = 8
+GAP_WX = 12
+
+
+def clock_text():
+    """12-hour time as 8 characters, e.g. " 1:34:56" (a space for a one-digit
+    hour; AM/PM is a separate field)."""
+    t = mtime.localtime()
+    return "%2d:%02d:%02d" % (t[3] % 12 or 12, t[4], t[5])
+
+
+def ampm_text():
+    return "PM" if mtime.localtime()[3] >= 12 else "AM"
+
+
+def _text_width(lab, s):
+    lab.set_text(s)
+    lab.update_layout()
+    return lab.get_width()
+
+
+def _replace_clock(bar):
+    """Hide MPOS's 24-hour clock (a local label in create_notification_bar(),
+    with a fixed "HH:MM:SS" format) and show a 12-hour one in its place.
+
+    The font's digits differ in width, so a single label's text changes length
+    as it ticks. Instead each character gets its own fixed-width cell (digits
+    centred in a cell as wide as the widest digit), like a digital clock: nothing
+    moves, and AM/PM, a separate label, sits at a fixed x right after the seconds.
+    A one-digit hour leaves the first cell blank, at the far left.
+    Returns the x just past AM/PM, or None if MPOS's clock wasn't found.
+    """
+    orig = None
+    for i in range(bar.get_child_count()):
+        c = bar.get_child(i)
+        if _is_label(c) and _is_clock_text(c.get_text()):
+            orig = c
+            break
+    if orig is None:
+        logger.error("top bar clock not found; left as 24-hour")
+        return None
+    x, y = orig.get_x(), orig.get_y()
+
+    def new_label():
+        lab = lv.label(bar)
+        _copy_style(lab, orig)
+        return lab
+
+    probe = new_label()
+    w_digit = max(_text_width(probe, d) for d in "0123456789")
+    w_colon = _text_width(probe, ":")
+    probe.delete()
+
+    cells = []
+    cx = x
+    for ch in "00:00:00":
+        lab = new_label()
+        w = w_colon if ch == ":" else w_digit
+        lab.set_width(w)
+        lab.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)
+        lab.set_pos(cx, y)
+        lab.set_text(ch)
+        cells.append(lab)
+        cx += w
+    ampm = new_label()
+    w_ampm = max(_text_width(ampm, "AM"), _text_width(ampm, "PM"))
+    ampm_x = cx + GAP_AMPM
+    ampm.set_pos(ampm_x, y)
+    shown = [""] * 8
+
+    def update(t=None):
+        try:
+            text = clock_text()
+            for i in range(8):
+                if text[i] != shown[i]:          # only redraw cells that changed
+                    cells[i].set_text(text[i])
+                    shown[i] = text[i]
+            ampm.set_text(ampm_text())
+        except Exception as e:
+            logger.warning("clock label: %s", e)
+
+    update()
+    orig.add_flag(lv.obj.FLAG.HIDDEN)
+    lv.timer_create(update, 1000, None)
+    logger.info("top bar clock now 12-hour")
+    return ampm_x + w_ampm
+
+
+def _replace_bell(bar, style_from, x=None):
+    """Make the notification bell invisible and show the time zone at x (or
+    where the bell was, if x is None).
 
     MPOS shows/hides the bell by toggling its HIDDEN flag whenever notifications
     change, so opacity 0 is used instead: MPOS never touches that.
+    Returns the x just past the time zone field, or None if there's no bell.
     """
     import mpos.ui.topmenu as topmenu
     bell = getattr(topmenu, "notification_icon_label", None)
     if bell is None:
-        return
+        return None
     bell.set_style_opa(0, 0)
     tz = lv.label(bar)
-    try:
-        tz.set_style_text_font(style_from.get_style_text_font(lv.PART.MAIN), 0)
-        tz.set_style_text_color(style_from.get_style_text_color(lv.PART.MAIN), 0)
-    except Exception:
-        pass
-    tz.set_pos(bell.get_x(), bell.get_y())
+    _copy_style(tz, style_from)
+    if x is None:
+        x = bell.get_x()
+    tz.set_pos(x, bell.get_y())
 
     def update(t=None):
         try:
@@ -300,7 +405,13 @@ def _replace_bell(bar, style_from):
             logger.warning("time zone label: %s", e)
 
     update()
+    # Room for the current name or "MDT", whichever is wider, so a DST change
+    # doesn't push into the weather.
+    current = tz.get_text()
+    w = max(_text_width(tz, "MDT"), _text_width(tz, current))
+    tz.set_text(current)
     lv.timer_create(update, 30000, None)   # picks up DST changes and new settings
+    return x + w
 
 
 TAKEOVER_TRIES = 60        # once a second: give up after a minute
@@ -344,11 +455,25 @@ def _take_over_bar(timer):
         c = bar.get_child(i)
         if c is not orig and c.get_x() > x:
             right = c.get_x() if right is None else min(right, c.get_x())
+    # 12-hour clock, then the time zone, then the weather, left to right.
+    end = None
+    try:
+        end = _replace_clock(bar)
+    except Exception as e:
+        logger.error("could not replace the clock: %s", e)
+    try:
+        tz_end = _replace_bell(bar, orig, end + GAP_TZ if end else None)
+        if tz_end:
+            end = tz_end
+        logger.info("top bar bell replaced by time zone")
+    except Exception as e:
+        logger.error("could not replace the bell: %s", e)
+    if end:
+        x = end + GAP_WX
     width = (right - x - 8) if right is not None else 200
 
-    # A transparent row in the original label's spot: temperature, icon, text.
-    # (Same x/y as the original; re-aligning to the clock now gives a slightly
-    # different x, since MPOS aligned it while the clock said 00:00:00.)
+    # A transparent row after the time zone (or, if the clock and bell weren't
+    # replaced, in the original temperature label's spot): temperature, icon, text.
     row = lv.obj(bar)
     row.remove_style_all()
     row.set_pos(x, y)
@@ -399,11 +524,6 @@ def _take_over_bar(timer):
     orig.add_flag(lv.obj.FLAG.HIDDEN)
     lv.timer_create(update, 2000, None)
     logger.info("top bar temperature now shows outside temperature")
-    try:
-        _replace_bell(bar, orig)
-        logger.info("top bar bell replaced by time zone")
-    except Exception as e:
-        logger.error("could not replace the bell: %s", e)
 
 
 class WeatherBootService(Service):

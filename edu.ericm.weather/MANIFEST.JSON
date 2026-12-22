@@ -4,7 +4,7 @@
   "short_description": "Shows the outside temperature for a zip code in the top bar",
   "long_description": "For the Waveshare ESP32-S3-Touch-LCD-3.5C. A boot service replaces the top bar's chip temperature with the outside temperature (°F) , a weather icon and a short description for a US zip code, from api.zippopotam.us (location) and api.open-meteo.com (weather, no API key), refreshed every 15 minutes. It also replaces the notification bell with the time zone abbreviation (e.g. MST). Open the app to set the zip code and see the place, reading and last update.",
   "fullname": "edu.ericm.weather",
-  "version": "1.3.1",
+  "version": "1.4.2",
   "category": "tools",
   "activities": [
     {
