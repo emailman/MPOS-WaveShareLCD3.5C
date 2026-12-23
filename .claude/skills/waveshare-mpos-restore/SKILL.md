@@ -81,7 +81,7 @@ timeout 30 "$MP" connect COM5 exec "import os, sys; print(sys.version); print(os
 
 ## 4. Install the apps
 
-Every `edu.ericm.*` folder in this project (7 as of 2026-12-21), plus Fib Spiral from the
+Every `edu.ericm.*` folder in this project (8 as of 2026-12-22), plus Fib Spiral from the
 Freenove project. One mpremote call per app:
 
 ```
@@ -138,8 +138,8 @@ Only the user can do these, on the screen:
 3. Check the launcher shows SD Card, Weather, Camera Demo 1, Tilt Table, Tilt Maze and Fib Spiral.
    Time Sync and PCM5102 Audio are hidden on purpose.
 4. Tilt Table and Tilt Maze need a level calibration again.
-5. App Store apps (uPyStore, QuasiBird, Nostr, Display Wallet, ...) aren't in this project.
-   Reinstall them from the App Store if wanted.
+5. The stock 0.24.0 image already includes uPyStore, QuasiBird, Nostr, Display Wallet and the
+   com.micropythonos.* games. Anything else from the App Store must be reinstalled.
 
 ## 7. Check
 
